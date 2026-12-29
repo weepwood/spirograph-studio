@@ -1,0 +1,285 @@
+body[data-view='2'] {
+  --paper: #0e101f;
+  --text: #f4f4ff;
+  --muted: #adb0c8;
+  --thin: #ffffff21;
+  --stroke: #ffffff40;
+  --accent: #9e9be8;
+  background: radial-gradient(
+      ellipse at 51% 43%,
+      #10142a 0,
+      #080914 47%,
+      #05060d 100%
+    )
+    fixed;
+}
+.theatre {
+  display: grid;
+  grid-template-rows: 84px minmax(430px, 1fr) clamp(85px, 12svh, 125px);
+}
+.theatre .brand .mark {
+  color: #d4dcff;
+}
+body[data-view='2'] #info .solid {
+  color: #0b0f24;
+}
+.theatre .screen {
+  position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  container-type: size;
+}
+.screen-plate {
+  width: min(calc(100cqw - 310px), 102cqh);
+  aspect-ratio: 1;
+  position: relative;
+  pointer-events: none;
+}
+#motion {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.filmname,
+.palettes {
+  position: absolute;
+  bottom: 7%;
+  z-index: 1;
+}
+.filmname {
+  left: 0;
+}
+.filmname .index {
+  font: 12px var(--mono);
+  color: var(--muted);
+  letter-spacing: 0.09em;
+  white-space: pre;
+}
+.filmname h1 {
+  font: 500 clamp(38px, 3.9vw, 66px)/1.26 var(--serif);
+  margin: 10px 0 24px;
+  letter-spacing: 0.13em;
+}
+#stage .filmname .iconbtn,
+#stage .filmplay .iconbtn {
+  border-color: var(--stroke);
+  margin-right: 12px;
+}
+.palettes {
+  right: 0;
+}
+.pal-title {
+  font-size: 13px;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  margin: 0 0 18px 4px;
+}
+.pal-title span {
+  font-weight: 500;
+  color: var(--text);
+  margin-left: 12px;
+  letter-spacing: 0.1em;
+}
+.wells,
+.filmbar,
+.filmplay,
+.effects {
+  display: flex;
+  align-items: center;
+}
+.wells {
+  gap: 12px;
+}
+#stage .wells button {
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  border: 1px solid transparent;
+}
+#stage .wells button[aria-pressed='true'] {
+  border-color: #fff;
+}
+.wells i {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  transition: transform 0.2s var(--ease);
+}
+.filmbar {
+  position: relative;
+  justify-content: space-between;
+  border-top: 1px solid var(--thin);
+}
+.effects {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  gap: 7px;
+}
+#stage .effects button {
+  color: var(--muted);
+  height: 42px;
+  min-width: 95px;
+  border-radius: 9px;
+}
+#stage .effects button[aria-pressed='true'] {
+  background: #ffffff1a;
+  color: #fdfdff;
+  border-color: #ffffff26;
+}
+#stage .filmplay button[data-act='lightspeed'] {
+  width: 50px;
+  font: 15px var(--mono);
+  color: #cfd0e4;
+  height: 36px;
+}
+#stage .expand {
+  height: 40px;
+  color: #e9ecfb;
+  font-size: 13px;
+}
+body.immersive {
+  overflow: hidden;
+}
+body.immersive .theatre {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  display: block;
+  min-height: 0;
+  background: radial-gradient(ellipse at center, #10132a 0, #05060d 80%);
+}
+.immersive .theatre .screen {
+  height: 100%;
+}
+.immersive .screen-plate {
+  width: min(103cqw, 104cqh);
+}
+.immersive .theatre :is(.topbar, .filmname, .palettes, .filmplay, .effects) {
+  display: none;
+}
+.immersive .theatre .filmbar {
+  position: fixed;
+  top: 22px;
+  right: 5vw;
+  border: 0;
+  height: 40px;
+  display: block;
+}
+#stage .theatre .expand:only-child,
+.immersive #stage .theatre .expand {
+  border: 1px solid var(--thin);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #10111b66;
+}
+@media (hover: hover) {
+  #stage .effects button:hover,
+  #stage .expand:hover {
+    color: white;
+    background: #ffffff0b;
+  }
+  .wells button:hover i {
+    transform: scale(1.11);
+  }
+}
+@media (max-width: 900px) {
+  .screen-plate {
+    width: min(90cqw, 87cqh);
+  }
+  .theatre .screen {
+    padding-bottom: 100px;
+  }
+  .filmname,
+  .palettes {
+    bottom: 4.5%;
+  }
+  .filmname h1 {
+    margin: 6px 0 13px;
+  }
+  .immersive .theatre .screen {
+    padding-bottom: 0;
+  }
+}
+@media (max-width: 650px) {
+  .theatre {
+    grid-template-rows: 80px minmax(460px, 1fr) 82px;
+  }
+  .screen-plate {
+    width: min(105cqw, 100cqh);
+  }
+  .theatre .screen {
+    padding-bottom: 154px;
+    overflow: clip;
+  }
+  .filmname .index {
+    font-size: 11px;
+    letter-spacing: 0.03em;
+  }
+  .filmname h1 {
+    font-size: 36px;
+  }
+  #stage .filmname .iconbtn,
+  #stage .filmplay .iconbtn {
+    width: 35px;
+    height: 35px;
+    margin-right: 9px;
+  }
+  .wells {
+    gap: 4px;
+  }
+  #stage .wells button {
+    width: 31px;
+    height: 31px;
+  }
+  .wells i {
+    width: 22px;
+    height: 22px;
+  }
+  .pal-title {
+    font-size: 12px;
+    margin-bottom: 10px;
+  }
+  #stage .effects button {
+    min-width: 55px;
+    font-size: 13px;
+    height: 38px;
+    gap: 4px;
+  }
+  .effects {
+    gap: 2px;
+  }
+  .effects svg,
+  .expand span {
+    display: none;
+  }
+  #stage .expand {
+    width: 32px;
+  }
+  #stage .filmplay button[data-act='lightspeed'] {
+    width: 35px;
+    font-size: 13px;
+  }
+  .immersive .theatre .filmbar {
+    right: 2.5vw;
+  }
+}
+@media (max-width: 370px) {
+  #stage .effects button {
+    min-width: 48px;
+    font-size: 12px;
+  }
+  #stage .filmplay .iconbtn {
+    margin-right: 4px;
+  }
+  .filmname .index {
+    white-space: normal;
+  }
+  .wells {
+    gap: 2px;
+  }
+}

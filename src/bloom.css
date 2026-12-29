@@ -1,0 +1,516 @@
+button:disabled {
+  cursor: default !important;
+  opacity: 0.42;
+}
+#stage button svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.75;
+}
+.topbar nav {
+  display: flex;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  align-items: stretch;
+  left: 50%;
+  transform: translateX(-50%);
+  gap: 27px;
+}
+#stage nav button {
+  position: relative;
+  color: var(--muted);
+  padding: 0 6px;
+  letter-spacing: 0.12em;
+}
+#stage nav button[aria-current] {
+  color: var(--accent);
+  font-weight: 600;
+}
+#stage nav button[aria-current]::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  height: 2px;
+  background: currentColor;
+  left: 6px;
+  right: 6px;
+}
+#stage .actions {
+  gap: 20px;
+}
+#stage .actions button {
+  font-size: 13px;
+  gap: 7px;
+  min-height: 37px;
+}
+#stage .actions button:hover,
+#stage nav button:hover {
+  color: var(--accent);
+}
+.artframe {
+  overflow: hidden;
+}
+.artframe.drag {
+  cursor: grab;
+  touch-action: none;
+}
+.artframe.drag:active {
+  cursor: grabbing;
+}
+#stage .zoom {
+  position: absolute;
+  bottom: 6%;
+  right: 0;
+  color: var(--muted);
+}
+.tile img {
+  width: clamp(49px, 4.85vw, 86px);
+}
+#stage .tile {
+  min-width: 46px;
+}
+#stage .shelf {
+  gap: 2vw;
+}
+.history,
+.inkrow,
+.palettemenu,
+.tabs,
+.filmextras {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#stage .history button {
+  min-width: 28px;
+}
+#stage .history button:last-child {
+  margin-left: 6px;
+}
+#stage .tabs {
+  gap: 2px;
+  background: #eef2f8;
+  border-radius: 8px;
+  padding: 3px;
+  margin: 0 0 16px;
+}
+#stage .tabs button {
+  flex: 1;
+  font-size: 13px;
+  height: 33px;
+  border-radius: 6px;
+  color: var(--muted);
+}
+#stage .tabs button[aria-pressed='true'] {
+  background: white;
+  color: var(--accent);
+  font-weight: 600;
+  box-shadow: 0 1px 5px #16225b12;
+}
+#stage .families {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+#stage .families button {
+  height: 36px;
+  font-size: 12px;
+}
+#stage .settings .param-title {
+  margin-bottom: 14px;
+}
+#stage .settings .lab-note {
+  margin: 14px 0;
+  color: #586987;
+}
+#stage .settings .ctas {
+  margin-top: 17px;
+}
+#stage .render-select .compare {
+  padding-left: 0;
+}
+#stage .render-select .compare[aria-pressed='true'] {
+  color: #a04122;
+}
+.inkrow,
+.palettemenu {
+  gap: 4px;
+}
+.inkrow {
+  border-radius: 9px;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+.inkrow label {
+  flex: 1;
+  height: 50px;
+  display: block;
+}
+.inkrow input {
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+#stage .palettemenu button {
+  flex: 1;
+  height: 23px;
+  border-radius: 6px;
+}
+#stage .inks {
+  background: none;
+  border: 1px solid var(--thin);
+}
+#stage .inks button[aria-pressed='true'] {
+  background: #e9f2ff;
+}
+#stage .tuning {
+  min-height: 340px;
+}
+#stage .filmextras button {
+  color: var(--muted);
+  padding: 8px;
+  font-size: 13px;
+}
+#stage .filmextras button[aria-pressed='true'] {
+  color: #f6f7ff;
+  background: #ffffff1c;
+  border-radius: 7px;
+}
+#stage .wells {
+  gap: 6px;
+}
+#stage .effects button {
+  min-width: 85px;
+}
+.immersive .filmextras button:not(.expand) {
+  display: none !important;
+}
+#info {
+  width: min(490px, 94vw);
+}
+#info .field,
+.saved,
+.formats {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  margin-top: 18px;
+}
+#info .field button {
+  width: auto;
+  height: 40px;
+  padding: 0 15px;
+}
+#info input,
+#info textarea {
+  background: transparent;
+  color: inherit;
+  border: 1px solid var(--stroke);
+  border-radius: 7px;
+  padding: 9px 12px;
+  width: 100%;
+  min-width: 0;
+  font: 14px var(--sans);
+}
+#info h3 {
+  font-size: 15px;
+  margin: 20px 0 10px;
+}
+#info textarea {
+  height: 70px;
+  font: 12px/1.5 var(--mono);
+  margin-bottom: 10px;
+  resize: vertical;
+  color: var(--muted);
+}
+#info .formats button {
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+  padding: 16px 4px;
+  border: 1px solid var(--stroke);
+  border-radius: 9px;
+}
+#info .formats button:hover,
+.saved:hover {
+  background: color-mix(in srgb, var(--muted) 7%, transparent);
+}
+#info small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+.saved {
+  border-top: 1px solid var(--thin);
+  margin: 12px 0 0;
+  padding: 8px 0;
+}
+#info .entry {
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-start;
+  gap: 17px;
+  text-align: left;
+}
+#info .entry span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.saved img {
+  width: 55px;
+  height: 55px;
+  background: #faf8f2;
+  border-radius: 5px;
+}
+#info .msg {
+  color: var(--accent);
+  margin: 14px 0 0;
+}
+@media (max-height: 810px) and (min-width: 881px) {
+  #stage .settings {
+    padding: 17px 22px;
+  }
+  #stage #knobs {
+    gap: 8px;
+    margin: 12px 0;
+  }
+  #stage .knob > div {
+    margin: 0;
+  }
+  #stage .settings .lab-note {
+    margin: 8px 0;
+    font-size: 12px;
+  }
+  #stage .tabs {
+    margin-bottom: 11px;
+  }
+  #stage .tuning {
+    min-height: 303px;
+  }
+  #stage .settings .ctas {
+    margin-top: 11px;
+  }
+  .render-select {
+    padding-top: 9px;
+  }
+}
+@media (max-width: 1100px) {
+  #stage .actions {
+    gap: 10px;
+  }
+  #stage .actions button:not(.save) span,
+  .filmextras span {
+    display: none;
+  }
+  #stage .actions button:not(.save) {
+    width: 34px;
+  }
+  .topbar nav {
+    gap: 16px;
+  }
+}
+@media (max-width: 880px) {
+  #stage .actions button span {
+    display: none;
+  }
+  #stage .actions button {
+    border: 0;
+    padding: 0;
+    width: 35px;
+  }
+  #stage .filmextras {
+    gap: 2px;
+  }
+  #stage .effects button {
+    min-width: 65px;
+  }
+  #stage .tuning {
+    min-height: 0;
+  }
+  .settings {
+    padding: 17px;
+  }
+  #stage .families button {
+    font-size: 12px;
+  }
+}
+@media (max-width: 660px) {
+  #stage .brand span {
+    display: none;
+  }
+  #stage .brand .mark {
+    display: block;
+  }
+  #stage .topbar {
+    height: 67px;
+  }
+  .plot {
+    top: 70px;
+  }
+  #stage .actions {
+    gap: 0;
+  }
+  #stage nav {
+    left: 12%;
+    transform: none;
+    gap: 4px;
+  }
+  #stage nav button {
+    font-size: 13px;
+    padding: 0 7px;
+    letter-spacing: 0.03em;
+  }
+  #stage .actions button,
+  #stage .actions button:not(.save) {
+    width: 31px;
+  }
+  .theatre {
+    grid-template-rows: 67px minmax(400px, 1fr) 111px;
+  }
+  #stage .effects {
+    position: static;
+    transform: none;
+    order: -1;
+    width: 100%;
+    justify-content: center;
+  }
+  #stage .effects button {
+    flex: 1;
+    min-width: 0;
+  }
+  #stage .filmbar {
+    flex-wrap: wrap;
+    padding: 7px 0;
+  }
+  .theatre .screen {
+    padding-bottom: 140px;
+  }
+  .immersive .theatre .screen {
+    padding-bottom: 0;
+  }
+  #stage .wells {
+    gap: 1px;
+  }
+  #stage .wells button {
+    width: 29px;
+    height: 29px;
+  }
+  #stage .filmextras button {
+    padding: 7px;
+  }
+  #stage .zoom {
+    bottom: 0;
+  }
+  #info .dialogbody {
+    padding: 16px 18px 22px;
+  }
+  #info .formats small {
+    font-size: 10px;
+  }
+  #stage .settings .ctas button {
+    font-size: 12px;
+  }
+}
+@media (max-width: 360px) {
+  #stage nav button {
+    font-size: 12px;
+    padding: 0 5px;
+  }
+  .filmname .index {
+    max-width: 130px;
+  }
+  #stage .families button {
+    font-size: 11px;
+  }
+}
+
+.picklayer,
+.classify {
+  border: 1px solid var(--stroke);
+  border-radius: 6px;
+  padding: 6px 9px;
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+.classify {
+  margin-left: auto;
+}
+.picklayer {
+  width: 100%;
+  font-size: 13px;
+}
+.layerrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+}
+#stage .layerrow button {
+  color: var(--accent);
+  font-size: 13px;
+}
+.layerrow input {
+  width: 48px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.library.filtered {
+  justify-content: safe center;
+  gap: clamp(10px, 3vw, 58px);
+}
+@media (min-width: 1000px) {
+  .tile img {
+    width: clamp(43px, 4.3vw, 80px);
+  }
+  #stage .tile {
+    padding-inline: 1px;
+  }
+  #stage .effects button {
+    min-width: 76px;
+  }
+}
+@media (max-width: 1000px) {
+  #stage .effects button {
+    min-width: 66px;
+    font-size: 13px;
+  }
+}
+@media (min-width: 651px) and (max-width: 875px) {
+  #stage .effects button {
+    min-width: 59px;
+  }
+  #stage .effects svg {
+    display: none;
+  }
+}
+@media (max-width: 660px) {
+  #stage .effects button {
+    min-width: 0;
+  }
+}
+@media (max-width: 380px) {
+  .numbering {
+    gap: 6px;
+  }
+  .numbering i {
+    width: 12px;
+  }
+  .classify {
+    max-width: 95px;
+  }
+}
+#stage .settings .picklayer + #knobs {
+  margin-top: 9px;
+}
+#stage .lab .tuning:has(.picklayer) .lab-note {
+  margin-bottom: 6px;
+}
+@media (max-height: 740px) and (min-width: 881px) {
+  #stage .lab .tuning:has(.picklayer) .lab-note {
+    display: none;
+  }
+}
