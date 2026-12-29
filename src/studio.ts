@@ -3,6 +3,7 @@ import { get, update } from 'idb-keyval'
 import { catalog, preset, parameters, type Art } from './catalog'
 import { encode, decode } from './recipe'
 import { bound } from './engine'
+export const renderer = ref('')
 export const notice = ref('')
 let nt = 0
 export function tell(text: string) {
@@ -104,8 +105,14 @@ export function navigate(v: number) {
 export function choose(i: number) {
   const next = preset((i + catalog.length) % catalog.length)
   if (view.value === 2) {
-    const { fx, speed, glaze, particles } = active.value
-    Object.assign(next, { fx, speed, glaze, particles })
+    const { fx, speed, glaze, particles, motion } = active.value
+    Object.assign(next, {
+      fx,
+      speed,
+      glaze,
+      particles,
+      motion: { ...motion, keys: [] },
+    })
   }
   if (tour.value) slide.value = next
   else commit(next)

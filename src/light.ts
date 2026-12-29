@@ -1,3 +1,4 @@
+import { sparks } from './particles.ts'
 import {
   geometry,
   rad,
@@ -269,24 +270,13 @@ export function lightPaint(
     ctx.save()
     ctx.rotate(path.angle + (fx === 1 ? t * 0.084 : rot))
     ctx.scale(radius, radius)
-    for (let i = 0; i < 380; i++) {
-      const [x, y] = path.point(i * 0.61803399 + t * (0.009 + 0.003 * (i % 3)))
-      const s =
-        fx === 1
-          ? 0.92 + 0.074 * Math.sin(t * 0.47)
-          : fx === 4
-            ? 0.775 - 0.225 * Math.cos(t * 1.12 + 0.9)
-            : 1
-      const jitter = 0.015 * Math.cos(i + t * 2)
-      ctx.globalAlpha = 0.6 + 0.39 * Math.sin(i * 1.7 + t * 3)
-      dot(
-        ctx,
-        s * x + jitter,
-        s * y + jitter * Math.sin(i),
-        0.002 + (0.004 * (i % 13)) / 13,
-        colors[i % 5],
-      )
-    }
+    const scale =
+      fx === 1
+        ? 0.92 + 0.074 * Math.sin(t * 0.47)
+        : fx === 4
+          ? 0.775 - 0.225 * Math.cos(t * 1.12 + 0.9)
+          : 1
+    sparks(ctx, path, colors, design.motion, t / 36, scale)
     ctx.restore()
   }
   ctx.globalCompositeOperation = 'source-over'

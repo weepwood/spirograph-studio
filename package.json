@@ -1,9 +1,9 @@
 {
   "name": "bloom",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "",
   "scripts": {
-    "test:browser": "node tests/browser.mjs",
+    "test:browser": "node tests/browser.mjs && node tests/motion-browser.mjs",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "dev": "vite",
     "build": "vue-tsc --noEmit && vite build"

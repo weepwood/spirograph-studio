@@ -8,11 +8,12 @@ import {
   playing,
   time,
   modal,
+  renderer,
   guide,
   compare,
 } from './studio'
 import { labPainter, printPainter } from './paint'
-import { luminousSet, lightPaint } from './light'
+import { scene } from './motion'
 import { geometry } from './engine'
 const canvas = ref<HTMLCanvasElement>()
 let observer: ResizeObserver,
@@ -20,6 +21,7 @@ let observer: ResizeObserver,
   last = 0,
   dirty = true,
   duration = 8
+let kit: ReturnType<typeof scene> | undefined
 let draw: (t: number) => void
 function rebuild() {
   const cv = canvas.value!,
@@ -32,11 +34,15 @@ function rebuild() {
       Math.round(cv.clientWidth * Math.max(1.65, devicePixelRatio)),
     ),
   )
+  kit?.dispose()
+  kit = undefined
   cv.width = cv.height = size
   if (v === 2) {
-    const kit = luminousSet(size, a),
-      ctx = cv.getContext('2d')!
-    draw = (t) => lightPaint(ctx, { ...kit, design: shown.value }, t)
+    kit = scene(size, a)
+    const ctx = cv.getContext('2d')!
+    draw = (t) => {
+      renderer.value = kit!.paint(ctx, shown.value, t)
+    }
   } else if (v === 1) {
     const g = geometry(a)
     duration = g.k < 2 ? Math.max(9, g.turns * 2.8) : 12
@@ -57,8 +63,11 @@ function frame(t: number) {
   const dt = last ? Math.min((t - last) / 1000, 0.1) : 0,
     v = view.value
   if (playing.value && !modal.value && !compare.value) {
-    if (v === 2) time.value += dt * art.value.speed
-    else {
+    if (v === 2) {
+      time.value += dt * art.value.speed
+      if (art.value.fx >= 5 && time.value >= art.value.motion.duration)
+        time.value %= art.value.motion.duration
+    } else {
       const q = progress.value + (dt * art.value.speed) / duration
       if (v === 0 && q >= 1) {
         progress.value = 1
@@ -75,7 +84,7 @@ function invalidate() {
   wake()
 }
 watch(() => {
-  const { k, p, art, colors, layers, edits, fx, glaze } = shown.value
+  const { i, k, p, art, colors, layers, edits, fx, glaze } = shown.value
   return JSON.stringify([
     k,
     p,
@@ -84,7 +93,8 @@ watch(() => {
     layers,
     edits,
     fx,
-    glaze,
+    fx < 5 ? glaze : 0,
+    fx === 7 ? [i, shown.value.motion.model, shown.value.motion.variant] : 0,
     guide.value,
   ])
 }, invalidate)
@@ -98,6 +108,7 @@ onMounted(() => {
 })
 onUnmounted(() => {
   cancelAnimationFrame(id)
+  kit?.dispose()
   observer.disconnect()
   document.removeEventListener('visibilitychange', wake)
 })

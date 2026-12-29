@@ -1,0 +1,478 @@
+.theatre {
+  grid-template-rows: 84px minmax(455px, 1fr) 146px;
+  --ice: #b2beff;
+  --rail: clamp(183px, 16vw, 240px);
+}
+body[data-view='2'] {
+  background: radial-gradient(
+      ellipse at 50% 43%,
+      #111730 0,
+      #080b19 48%,
+      #050610 96%
+    )
+    fixed;
+}
+.theatre .screen-plate {
+  width: min(100cqw - var(--rail) * 2 - 22px, 104cqh);
+}
+.screen-plate.orbiting {
+  pointer-events: auto;
+  cursor: grab;
+  touch-action: none;
+}
+.orbiting:active {
+  cursor: grabbing;
+}
+.theatre .filmname {
+  top: 12%;
+  bottom: auto;
+}
+.theatre .palettes {
+  left: 0;
+  right: auto;
+  bottom: 12%;
+}
+.score {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: var(--rail);
+  max-height: calc(100% - 12px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #455078 transparent;
+  padding: 7px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.score > * {
+  flex-shrink: 0;
+}
+.score-title,
+.score-info,
+.pair,
+.dial {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+}
+.score-title {
+  padding-bottom: 13px;
+  border-bottom: 1px solid var(--thin);
+}
+.score-title strong {
+  font-size: 17px;
+  letter-spacing: 0.08em;
+  font-weight: 500;
+}
+.score-title span,
+.score-info,
+.score p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.65;
+}
+.score-title span {
+  color: var(--ice);
+  font: 12px var(--mono);
+  margin-left: auto;
+}
+.score select,
+.pair button,
+#stage .score .try-space {
+  color: var(--text);
+  padding: 8px 10px;
+  border: 1px solid var(--stroke);
+  border-radius: 7px;
+  background: #ffffff08;
+  font-size: 13px;
+  cursor: pointer;
+}
+.score select {
+  color-scheme: dark;
+  background-color: #111529;
+  width: 100%;
+}
+#stage .pair button {
+  color: var(--muted);
+  font-size: 12px;
+  min-height: 33px;
+  flex: 1;
+  gap: 4px;
+  border: 1px solid var(--thin);
+  border-radius: 7px;
+}
+#stage .score-info button {
+  color: var(--ice);
+  font-size: 12px;
+}
+#stage .pair button[aria-pressed='true'],
+#stage .score .try-space:hover,
+#stage .pair button:hover {
+  color: white;
+  background: #8d9eff22;
+  border-color: #859cf581;
+}
+.dial {
+  flex-wrap: wrap;
+  font-size: 13px;
+  gap: 3px;
+  line-height: 1.4;
+}
+.dial output,
+.console output {
+  font: 13px var(--mono);
+  color: var(--ice);
+}
+#stage .theatre input[type='range'] {
+  width: 100%;
+  height: 18px;
+  background: linear-gradient(
+      to right,
+      var(--ice) var(--done),
+      #30364e var(--done)
+    )
+    center / 100% 3px no-repeat;
+  margin: 0;
+  cursor: pointer;
+  appearance: none;
+  accent-color: var(--ice);
+  border: 0;
+  padding: 0;
+}
+#stage .theatre input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  background: var(--ice);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1px solid white;
+}
+#stage .theatre input[type='range']::-moz-range-thumb {
+  background: var(--ice);
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1px solid white;
+}
+.console {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+}
+#stage .console .effects {
+  position: static;
+  transform: none;
+  justify-content: center;
+  gap: clamp(5px, 1.25vw, 24px);
+}
+#stage .console .effects button {
+  min-width: 0;
+  padding: 0 clamp(11px, 1.2vw, 24px);
+  height: 39px;
+  font-size: 14px;
+  gap: 7px;
+}
+#stage .console .effects button[aria-pressed='true'] {
+  background: linear-gradient(115deg, #6e83db41, #a5a0e526);
+  border-color: #b8caff61;
+  color: white;
+}
+#stage .console .filmbar {
+  height: 68px;
+  gap: 20px;
+  flex-wrap: nowrap;
+}
+.console output i {
+  color: var(--muted);
+  font-style: normal;
+}
+.filmplay {
+  gap: 9px;
+}
+.track {
+  flex: 1;
+  min-width: 30px;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+#stage .track button {
+  position: absolute;
+  top: -11px;
+  margin-left: -7px;
+  width: 14px;
+  height: 14px;
+}
+#stage .track button:before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border: 1px solid #b1bafa;
+  background: #494c7a;
+  transform: rotate(45deg);
+}
+#stage .track button[aria-pressed='true']:before {
+  background: #f1d390;
+  border-color: #fff8c4;
+}
+#stage .theatre .mobile-toggle {
+  display: none;
+}
+.immersive .theatre :is(.score, .track, .console output) {
+  display: none;
+}
+.immersive .theatre .screen-plate {
+  width: min(100cqw, 100cqh);
+}
+#stage .theatre button:focus-visible {
+  outline-color: #93afff;
+}
+.whole-loop {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  margin: 16px 0;
+  cursor: pointer;
+}
+#stage .story .discover button {
+  order: initial;
+}
+.story .discover:before {
+  display: none;
+}
+#stage .story .discover button + button:before {
+  content: '';
+  height: 13px;
+  width: 1px;
+  background: var(--stroke);
+  margin-right: 3px;
+}
+@media (max-height: 760px) and (min-width: 901px) {
+  .theatre {
+    grid-template-rows: 84px minmax(406px, 1fr) 123px;
+  }
+  .console {
+    gap: 6px;
+  }
+  .score {
+    gap: 10px;
+  }
+}
+@media (max-width: 1100px) {
+  #stage .console .effects button {
+    padding: 0 10px;
+    font-size: 13px;
+    gap: 5px;
+  }
+  #stage .console .effects {
+    gap: 6px;
+  }
+  #stage .console .filmbar {
+    gap: 12px;
+  }
+}
+@media (max-width: 900px) {
+  #stage .theatre .mobile-toggle {
+    display: inline-flex;
+    min-width: 32px;
+    min-height: 32px;
+  }
+  .score {
+    display: none;
+  }
+  .score.opened {
+    display: flex;
+    position: absolute;
+    z-index: 6;
+    right: 0;
+    top: auto;
+    bottom: 5px;
+    transform: none;
+    width: min(300px, 98%);
+    max-height: 98%;
+    background: #111528f7;
+    border: 1px solid #454a67;
+    padding: 16px 18px;
+    gap: 11px;
+    border-radius: 15px;
+    box-shadow: 0 12px 34px #01041280;
+  }
+  .theatre .screen-plate {
+    width: min(98cqw, 100cqh);
+  }
+  .theatre .filmname,
+  .theatre .palettes {
+    top: auto;
+    bottom: 12px;
+  }
+  .theatre .palettes {
+    left: auto;
+    right: 0;
+  }
+  .theatre .filmname h1 {
+    font-size: 32px;
+    margin: 3px 0 8px;
+  }
+  .theatre .screen {
+    padding-bottom: 113px;
+  }
+  #stage .console .effects button {
+    flex: 1;
+    gap: 5px;
+    padding: 0 3px;
+    font-size: 13px;
+  }
+  #stage .console .effects svg {
+    display: none;
+  }
+}
+@media (max-width: 660px) {
+  .theatre {
+    grid-template-rows: 67px minmax(425px, 1fr) 174px;
+  }
+  #stage .console .effects {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3px;
+  }
+  .immersive #stage .theatre .console .effects {
+    display: none;
+  }
+  #stage .console .effects button {
+    height: 34px;
+    gap: 4px;
+  }
+  #stage .console .effects svg {
+    display: block;
+    width: 14px;
+    height: 14px;
+  }
+  #stage .console .filmbar {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px 12px;
+    height: 80px;
+  }
+  .console {
+    gap: 10px;
+  }
+  .track {
+    grid-row: 1;
+    grid-column: 1;
+    margin-left: 6px;
+  }
+  .console output {
+    grid-row: 1;
+    grid-column: 2;
+    font-size: 11px;
+    text-align: right;
+  }
+  .filmplay {
+    gap: 6px;
+  }
+  .filmextras {
+    justify-content: flex-end;
+  }
+  #stage .theatre .filmextras button {
+    min-width: 30px;
+    padding: 6px;
+  }
+  #stage .theatre .filmextras span {
+    display: none;
+  }
+  #stage .theatre .filmname h1 {
+    font-size: 28px;
+  }
+  .theatre .filmname .index {
+    max-width: 140px;
+    white-space: normal;
+    font-size: 10px;
+  }
+  .theatre .palettes {
+    bottom: 18px;
+  }
+  .theatre .screen-plate {
+    width: min(104cqw, 100cqh);
+  }
+  #stage .story .discover {
+    gap: 8px;
+  }
+  #stage .story .discover button {
+    font-size: 13px;
+  }
+}
+@media (max-width: 360px) {
+  #stage .theatre .wells button {
+    width: 26px;
+    height: 26px;
+  }
+  #stage .theatre .wells i {
+    width: 19px;
+    height: 19px;
+  }
+  #stage .filmplay .iconbtn {
+    margin-right: 0;
+  }
+  #stage .console .effects svg {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .theatre .screen.adjusting {
+    padding-bottom: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+  }
+  .adjusting .filmname,
+  .adjusting .palettes {
+    display: none;
+  }
+  .adjusting .score.opened {
+    position: relative;
+    width: min(100%, 500px);
+    bottom: auto;
+    max-height: 48cqh;
+    gap: 9px;
+    padding: 0 14px 12px;
+    box-shadow: none;
+  }
+  .adjusting .score-title {
+    background: #111528;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding: 5px 0;
+  }
+  .adjusting .screen-plate {
+    width: min(99cqw, 50cqh);
+  }
+}
+@media (min-width: 901px) {
+  .score:has(.flows) {
+    gap: 9px;
+  }
+}
+@media (min-width: 901px) and (max-height: 770px) {
+  .score:has(.flows) {
+    gap: 7px;
+  }
+  .score:has(.flows) .dial {
+    display: grid;
+    grid-template-columns: 1fr 48px;
+    gap: 5px;
+  }
+  .score:has(.flows) .dial input {
+    grid-column: 1/-1;
+  }
+  .score:has(.flows) .dial output {
+    text-align: right;
+  }
+}

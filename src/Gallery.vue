@@ -48,6 +48,10 @@ watch(
   },
   { immediate: true },
 )
+function openSpace() {
+  change({ fx: 7 })
+  navigate(2)
+}
 function classify(e: Event) {
   filter.value = +(e.target as HTMLSelectElement).value
   if (filter.value >= 0 && source.value.k !== filter.value)
@@ -157,7 +161,8 @@ function toggleDrawing() {
       </div>
       <div class="discover">
         <button @click="modal = '参数对照'">参数对照</button
-        ><button @click="modal = '变奏矩阵'">变奏矩阵</button>
+        ><button @click="modal = '变奏矩阵'">变奏矩阵</button
+        ><button @click="openSpace">三维预览</button>
       </div>
     </article>
   </div>

@@ -1,7 +1,43 @@
 /* A base path is independent of its print recipe (copies, contraction, twist and ink). */
 import type { Geometry } from './engine.ts'
 export type Layer = [number, number, string]
+export type Keyframe = [position: number, parameter: number, twist: number]
+export interface Motion {
+  duration: number
+  keys: Keyframe[]
+  mirrors: number
+  flow: number
+  density: number
+  finish: number
+  variant: number
+  model: number
+  depth: number
+  thickness: number
+  yaw: number
+  pitch: number
+  zoom: number
+  spin: boolean
+}
+export function defaults(): Motion {
+  return {
+    duration: 12,
+    keys: [],
+    mirrors: 8,
+    flow: 0,
+    density: 60,
+    finish: 0,
+    variant: -1,
+    model: 0,
+    depth: 65,
+    thickness: 45,
+    yaw: 22,
+    pitch: -29,
+    zoom: 100,
+    spin: true,
+  }
+}
 export interface Art {
+  motion: Motion
   edits: Record<number, Layer>
   i: number
   k: number
@@ -271,6 +307,7 @@ export function fact(geo: Geometry) {
 export function preset(i: number): Art {
   const { k, p, art, colors } = catalog[i]
   return {
+    motion: defaults(),
     edits: {},
     i,
     k,
