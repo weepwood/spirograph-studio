@@ -17,7 +17,7 @@ import {
 } from '@lucide/vue'
 import { glazes } from './light'
 import {
-  art,
+  active as art,
   modified,
   change,
   modal,
@@ -25,6 +25,7 @@ import {
   immersive,
   playing,
   title,
+  tell,
   nextSpeed,
   shift,
 } from './studio'
@@ -69,7 +70,10 @@ onUnmounted(() => {
 })
 function toggleTour() {
   tour.value = !tour.value
-  if (tour.value) playing.value = true
+  if (tour.value) {
+    playing.value = true
+    tell('每 10 秒换一幅，退出巡展后回到原作')
+  }
 }
 </script>
 <template>

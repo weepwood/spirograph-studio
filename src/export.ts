@@ -17,10 +17,13 @@ export const mime =
     : undefined
 export const videoExt = mime?.includes('mp4') ? 'mp4' : 'webm'
 function download(blob: Blob, a: Art, ext: string) {
+  saveFile(blob, '万花尺-' + catalog[a.i].name + '.' + ext)
+}
+export function saveFile(blob: Blob, name: string) {
   if (blob.size === 0) throw Error('empty')
   const el = document.createElement('a')
   el.href = URL.createObjectURL(blob)
-  el.download = '万花尺-' + catalog[a.i].name + '.' + ext
+  el.download = name
   document.body.append(el)
   el.click()
   el.remove()

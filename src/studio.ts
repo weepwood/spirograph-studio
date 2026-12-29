@@ -1,5 +1,5 @@
 import { ref, watch, computed, shallowRef } from 'vue'
-import { get, set } from 'idb-keyval'
+import { get, update } from 'idb-keyval'
 import { catalog, preset, parameters, type Art } from './catalog'
 import { encode, decode } from './recipe'
 import { bound } from './engine'
@@ -21,10 +21,21 @@ export const art = shallowRef<Art>(preset(0)),
   zoom = ref(1),
   compare = ref(false),
   immersive = ref(false)
+const slide = shallowRef<Art>()
+export const active = computed(() =>
+  tour.value && slide.value ? slide.value : art.value,
+)
+watch(
+  tour,
+  (v) => {
+    if (!v) slide.value = undefined
+  },
+  { flush: 'sync' },
+)
 export const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 export const source = computed(() => catalog[art.value.i])
 export const modified = computed(() => {
-  const a = art.value,
+  const a = active.value,
     b = preset(a.i)
   return (
     Object.keys(a.edits).length > 0 ||
@@ -34,17 +45,19 @@ export const modified = computed(() => {
   )
 })
 export const title = computed(() =>
-  modified.value ? '新作' : source.value.name,
+  modified.value ? '新作' : catalog[active.value.i].name,
 )
+export const pendingPen = shallowRef<Art>()
 export const shown = computed(() =>
-  compare.value ? preset(art.value.i) : art.value,
+  compare.value ? preset(art.value.i) : (pendingPen.value ?? active.value),
 )
-export const code = computed(() => encode(art.value, view.value))
+export const code = computed(() => encode(active.value, view.value))
 export const past = ref<Art[]>([]),
   future = ref<Art[]>([])
 let lastKey = '',
   lastTime = 0
 export function commit(a: Art, key = '') {
+  tour.value = false
   if (JSON.stringify(art.value) === JSON.stringify(a)) return
   const now = performance.now()
   if (!key || key !== lastKey || now - lastTime > 550) {
@@ -58,9 +71,14 @@ export function commit(a: Art, key = '') {
   art.value = a
 }
 export function change(part: Partial<Art>, key = '') {
+  if (tour.value) {
+    slide.value = { ...active.value, ...part }
+    return
+  }
   commit({ ...art.value, ...part }, key)
 }
 export function undo(forward = false) {
+  tour.value = false
   const [from, to] = forward ? [future, past] : [past, future]
   if (!from.value.length) return
   lastKey = ''
@@ -76,6 +94,7 @@ export function start(reset = false) {
   progress.value = reset ? 0 : view.value === 1 && playing.value ? 0.46 : 1
 }
 export function navigate(v: number) {
+  pendingPen.value = undefined
   view.value = v
   tour.value = false
   modal.value = ''
@@ -85,10 +104,11 @@ export function navigate(v: number) {
 export function choose(i: number) {
   const next = preset((i + catalog.length) % catalog.length)
   if (view.value === 2) {
-    const { fx, speed, glaze, particles } = art.value
+    const { fx, speed, glaze, particles } = active.value
     Object.assign(next, { fx, speed, glaze, particles })
   }
-  commit(next)
+  if (tour.value) slide.value = next
+  else commit(next)
   start()
 }
 export const filter = ref(-1)
@@ -98,7 +118,7 @@ export const visible = computed(() =>
 export function shift(step: number) {
   if (view.value === 0 && visible.value.length < 2) return
   if (view.value !== 0 || filter.value < 0) {
-    choose(art.value.i + step)
+    choose(active.value.i + step)
     return
   }
   const list = visible.value
@@ -152,7 +172,7 @@ export function randomize() {
   change({ p })
 }
 export function nextSpeed() {
-  change({ speed: art.value.speed === 4 ? 0.5 : art.value.speed * 2 })
+  change({ speed: active.value.speed === 4 ? 0.5 : active.value.speed * 2 })
 }
 export function restore(key: string) {
   try {
@@ -165,39 +185,64 @@ export function restore(key: string) {
     return false
   }
 }
+
 const local = 'bloom-draft-1'
-try {
-  const arg = location.hash.slice(1) || localStorage.getItem(local)
-  if (arg) {
-    const s = decode(arg)
-    art.value = s.artwork
-    view.value = s.view
+export const previewing = ref(false)
+function loadDraft() {
+  try {
+    const stored = localStorage.getItem(local)
+    if (stored) return decode(stored)
+  } catch {
+    tell('未能读取草稿，已打开默认花谱')
   }
-} catch {
-  tell('未能载入草稿，已打开默认花谱')
+  return { artwork: preset(0), view: 0 }
 }
+function resetHistory() {
+  past.value = []
+  future.value = []
+  lastKey = ''
+}
+function openLink() {
+  if (!location.hash) return
+  try {
+    const s = decode(location.hash)
+    previewing.value = true
+    resetHistory()
+    art.value = s.artwork
+    navigate(s.view)
+  } catch {
+    tell('分享链接无效，已保留原作品')
+  }
+  history.replaceState(null, '', location.href.split('#')[0])
+}
+export function finishPreview(save: boolean) {
+  if (!save) {
+    const s = loadDraft()
+    resetHistory()
+    art.value = s.artwork
+    navigate(s.view)
+  }
+  previewing.value = false
+  if (save) writeDraft()
+}
+const draft = loadDraft()
+art.value = draft.artwork
+view.value = draft.view
 start()
-function cleanHash() {
-  if (location.hash) history.replaceState(null, '', location.href.split('#')[0])
-}
-cleanHash()
-addEventListener('hashchange', () => {
-  if (location.hash) restore(location.hash)
-  cleanHash()
-})
+openLink()
+addEventListener('hashchange', openLink)
 let warned = false
-watch(
-  code,
-  (v) => {
-    try {
-      localStorage.setItem(local, v)
-    } catch {
-      if (!warned) tell('当前浏览器无法保留草稿，请复制参数码')
-      warned = true
-    }
-  },
-  { immediate: true },
-)
+function writeDraft() {
+  if (previewing.value) return
+  try {
+    localStorage.setItem(local, encode(art.value, view.value))
+  } catch {
+    if (!warned) tell('当前浏览器无法保留草稿，请复制参数码')
+    warned = true
+  }
+}
+watch([art, view], writeDraft)
+
 export interface Saved {
   id: string
   name: string
@@ -207,23 +252,42 @@ export const library = ref<Saved[]>([]),
   ready = ref(false)
 const dbKey = 'bloom-favorites-v1'
 let fallback = false
-export async function loadLibrary() {
+function readFallback(): Saved[] {
+  return JSON.parse(localStorage.getItem(dbKey) || '[]')
+}
+async function loadLibrary() {
   try {
-    library.value = (await get<Saved[]>(dbKey)) || []
+    if (!fallback) library.value = (await get<Saved[]>(dbKey)) || []
+    else library.value = readFallback()
   } catch {
     fallback = true
     try {
-      library.value = JSON.parse(localStorage.getItem(dbKey) || '[]')
-    } catch {}
+      library.value = readFallback()
+    } catch {
+      tell('无法读取本地收藏')
+    }
   }
   ready.value = true
 }
-export async function saveLibrary(list: Saved[]) {
+let channel: BroadcastChannel | undefined
+try {
+  channel = new BroadcastChannel(dbKey)
+  channel.onmessage = loadLibrary
+} catch {}
+addEventListener('storage', (e) => {
+  if (fallback && e.key === dbKey) loadLibrary()
+})
+export async function saveLibrary(edit: (list: Saved[]) => Saved[]) {
   if (!ready.value) return
   try {
-    if (fallback) localStorage.setItem(dbKey, JSON.stringify(list))
-    else await set(dbKey, JSON.parse(JSON.stringify(list)))
-    library.value = list
+    if (fallback) {
+      const save = () =>
+        localStorage.setItem(dbKey, JSON.stringify(edit(readFallback())))
+      if (navigator.locks) await navigator.locks.request(dbKey, save)
+      else save()
+    } else await update<Saved[]>(dbKey, (list) => edit(list || []))
+    await loadLibrary()
+    channel?.postMessage('changed')
     return true
   } catch {
     tell('本地存储不可用，请复制参数码备份')

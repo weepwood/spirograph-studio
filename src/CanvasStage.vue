@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, watch, ref } from 'vue'
 import {
-  art,
+  active as art,
   shown,
   view,
   progress,
@@ -36,7 +36,7 @@ function rebuild() {
   if (v === 2) {
     const kit = luminousSet(size, a),
       ctx = cv.getContext('2d')!
-    draw = (t) => lightPaint(ctx, kit, t)
+    draw = (t) => lightPaint(ctx, { ...kit, design: shown.value }, t)
   } else if (v === 1) {
     const g = geometry(a)
     duration = g.k < 2 ? Math.max(9, g.turns * 2.8) : 12
@@ -74,7 +74,21 @@ function invalidate() {
   dirty = true
   wake()
 }
-watch([shown, guide], invalidate)
+watch(() => {
+  const { k, p, art, colors, layers, edits, fx, glaze } = shown.value
+  return JSON.stringify([
+    k,
+    p,
+    art,
+    colors,
+    layers,
+    edits,
+    fx,
+    glaze,
+    guide.value,
+  ])
+}, invalidate)
+watch(shown, wake)
 watch([playing, progress, time, modal, compare], wake)
 onMounted(() => {
   observer = new ResizeObserver(invalidate)

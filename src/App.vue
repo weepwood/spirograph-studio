@@ -4,6 +4,8 @@ import { BookOpen, Bookmark, Download } from '@lucide/vue'
 import {
   view,
   notice,
+  previewing,
+  finishPreview,
   modal,
   navigate,
   undo,
@@ -17,6 +19,7 @@ import {
 import Gallery from './Gallery.vue'
 import Studio from './Studio.vue'
 import Theatre from './Theatre.vue'
+import Explore from './Explore.vue'
 import Tools from './Tools.vue'
 watch(
   view,
@@ -117,7 +120,17 @@ onUnmounted(() => window.removeEventListener('keydown', key))
       v-else
     />
   </main>
-  <Tools v-if="modal" />
+  <div
+    class="share-preview"
+    v-if="previewing && !modal && !immersive"
+    role="status"
+  >
+    分享预览 · 未保存<button @click="finishPreview(false)">返回草稿</button
+    ><button @click="finishPreview(true)">替换草稿</button>
+  </div>
+  <Explore v-if="modal === '参数对照' || modal === '变奏矩阵'" /><Tools
+    v-else-if="modal"
+  />
   <div v-if="!modal" id="notice" role="status" :class="{ on: notice }">
     {{ notice }}
   </div>

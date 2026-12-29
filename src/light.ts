@@ -140,7 +140,7 @@ function penLight(
   ctx.rotate(angle)
   ctx.scale(r, r)
   const [x, y] = g.point(head)
-  const steps = tail ? 24 : 11
+  const steps = tail ? 14 : 10
   for (let j = 0; j < steps; j++) {
     const k = (j + 1) / steps
     const start = head - (1 - j / steps) * length,
@@ -194,7 +194,7 @@ export function lightPaint(
     ctx.drawImage(texture, -size / 2, -size / 2)
     ctx.restore()
   }
-  const rot = t * 0.042
+  let rot = t * 0.042
   let path = g
   if (fx === 4) {
     const opening = 0.5 - 0.5 * Math.cos(t * 1.12 + 0.9)
@@ -202,23 +202,32 @@ export function lightPaint(
     layer(base, -rot * 0.7, 0.32 + 0.55 * opening, 0.32)
   } else if (fx === 3) {
     const phase = 1.7 * Math.sin(t * 0.67)
-    path = geometry(design, phase, 48)
-    ctx.save()
-    ctx.rotate(path.angle + rot)
-    ctx.scale(radius, radius)
-    ctx.strokeStyle = ink(ctx, colors, 1, 1)
-    const copies = Math.min(12, Math.max(2, Math.floor(24000 / path.count)))
-    for (let i = 0; i < copies; i++) {
-      ctx.globalAlpha = 0.49
-      ctx.lineWidth = 0.003
-      ctx.stroke(path.path)
-      ctx.globalAlpha = 0.075
-      ctx.lineWidth = 0.013
-      ctx.stroke(path.path)
-      ctx.scale(0.976, 0.976)
-      ctx.rotate(0.019 + 0.011 * Math.cos(t * 0.9))
+    if (g.k <= 2) {
+      // For closed roulettes and roses a phase shift is a rigid rotation.
+      rot -= (phase * g.b) / g.a
+      layer(base, rot, 1, 0.82)
+      layer(base, rot + 0.052 * Math.sin(t * 0.9), 0.91, 0.37)
+    } else {
+      path = geometry(design, phase, 36)
+      ctx.save()
+      ctx.rotate(path.angle + rot)
+      ctx.scale(radius, radius)
+      ctx.strokeStyle = ink(ctx, colors, 1, 1)
+      const copies = Math.min(5, Math.max(1, Math.floor(8500 / path.count)))
+      for (let i = 0; i < copies; i++) {
+        ctx.globalAlpha = 0.49
+        ctx.lineWidth = 0.003
+        ctx.stroke(path.path)
+        if (i === 0) {
+          ctx.globalAlpha = 0.13
+          ctx.lineWidth = 0.013
+          ctx.stroke(path.path)
+        }
+        ctx.scale(0.976, 0.976)
+        ctx.rotate(0.019 + 0.011 * Math.cos(t * 0.9))
+      }
+      ctx.restore()
     }
-    ctx.restore()
   } else if (fx === 1 && echo) {
     const z = 0.92 + 0.074 * Math.sin(t * 0.47)
     layer(base, t * 0.084, z, 0.83)
@@ -241,7 +250,7 @@ export function lightPaint(
       const r = radius * (1 - f * design.art[1])
       const head = t / period + i * 0.173 + 0.115
       if (trail) {
-        for (let j = 1; j <= 3; j++)
+        for (let j = 1; j <= 2; j++)
           penLight(
             ctx,
             g,

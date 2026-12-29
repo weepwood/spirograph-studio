@@ -13,12 +13,13 @@ import {
   catalog,
   kinds,
   parameters,
-  preset,
+  divisor,
   digits,
   familyNotes,
 } from './catalog'
 import {
   filter,
+  modal,
   visible,
   source,
   modified,
@@ -33,8 +34,7 @@ import {
   zoom,
 } from './studio'
 import CanvasStage from './CanvasStage.vue'
-import { thumb } from './thumb'
-const images = catalog.map((_, i) => thumb(preset(i)))
+import { vThumb } from './thumb'
 const rail = ref<HTMLElement>()
 watch(
   source,
@@ -116,8 +116,9 @@ function toggleDrawing() {
     </figure>
     <article class="story">
       <div class="numbering">
-        <span>{{ modified ? 'STUDY' : 'FIG. ' + digits(art.i + 1) }}</span
-        ><i></i>{{ kinds[art.k]
+        <span>{{
+          modified ? 'STUDY' : 'FIG. ' + digits(art.i + 1)
+        }}</span><i></i>{{ kinds[art.k]
         }}<select
           class="classify"
           aria-label="花谱分类"
@@ -140,20 +141,23 @@ function toggleDrawing() {
           <dt>
             {{ label }} <i>{{ symbol }}</i>
           </dt>
-          <dd>{{ art.p[i] }}{{ unit }}</dd>
+          <dd :class="{ decimal: divisor(art, i) > 1 }">
+            {{ art.p[i] / divisor(art, i) }}{{ unit }}
+          </dd>
         </div>
       </dl>
       <div class="ctas">
-        <button
-          class="solid"
-          @click="toggleDrawing"
-        >
+        <button class="solid" @click="toggleDrawing">
           <component :is="playing ? Pause : Play" fill="currentColor" />{{
             state
           }}</button
         ><button class="outline" @click="navigate(1)">
           <SlidersHorizontal />调整参数
         </button>
+      </div>
+      <div class="discover">
+        <button @click="modal = '参数对照'">参数对照</button
+        ><button @click="modal = '变奏矩阵'">变奏矩阵</button>
       </div>
     </article>
   </div>
@@ -181,7 +185,8 @@ function toggleDrawing() {
         :title="catalog[i].name + ' · ' + kinds[catalog[i].k]"
         @click="choose(i)"
       >
-        <img :src="images[i]" alt="" /><span>{{ catalog[i].name }}</span>
+        <canvas v-thumb="i" width="196" height="196" aria-hidden="true"></canvas
+        ><span>{{ catalog[i].name }}</span>
       </button>
     </div>
     <button

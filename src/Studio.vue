@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, ref, watch, onUnmounted } from 'vue'
 import {
   RotateCcw,
   Play,
@@ -12,6 +12,9 @@ import {
 } from '@lucide/vue'
 import {
   art,
+  modal,
+  pendingPen,
+  commit,
   shown,
   compare,
   source,
@@ -34,12 +37,13 @@ import {
 import {
   type Layer,
   parameters,
+  divisor,
   kinds,
   familyNotes,
   catalog,
   fact,
 } from './catalog'
-import { geometry } from './engine'
+import { geometry, bound } from './engine'
 import CanvasStage from './CanvasStage.vue'
 import Slider from './Slider.vue'
 const tab = ref(0)
@@ -88,6 +92,64 @@ function seek(event: Event) {
   playing.value = false
   progress.value = (event.target as HTMLInputElement).valueAsNumber / 1000
 }
+
+// The canvas rotates both rolling curves by −π/2. Use its CSS size for hit testing.
+const pen = computed(() => {
+  const a = shown.value,
+    g = geometry(a)
+  const [x, y, mx, my] = g.point(progress.value)
+  const span = Math.max(g.span, a.k === 0 ? a.p[0] : a.p[0] + 2 * a.p[1])
+  const scale = (0.457 * g.span) / span
+  return {
+    x: y * scale,
+    y: -x * scale,
+    mx: my * scale,
+    my: -mx * scale,
+    unit: 0.457 / span,
+  }
+})
+let drag:
+  | {
+      id: number
+      x: number
+      y: number
+      unit: number
+      original: typeof art.value
+    }
+  | undefined
+function grab(e: PointerEvent) {
+  if (e.button !== 0 || drag) return
+  playing.value = false
+  const target = e.currentTarget as HTMLElement
+  const box = target
+    .parentElement!.querySelector('canvas')!
+    .getBoundingClientRect()
+  const { x, y, mx, my, unit } = pen.value
+  drag = {
+    id: e.pointerId,
+    x: e.clientX + (mx - x) * box.width,
+    y: e.clientY + (my - y) * box.height,
+    unit: unit * box.width,
+    original: art.value,
+  }
+  target.setPointerCapture(e.pointerId)
+}
+function move(e: PointerEvent) {
+  if (!drag || drag.id !== e.pointerId || art.value !== drag.original) return
+  const d = bound(
+    Math.round(Math.hypot(e.clientX - drag.x, e.clientY - drag.y) / drag.unit),
+    1,
+    140,
+  )
+  pendingPen.value = { ...art.value, p: [art.value.p[0], art.value.p[1], d] }
+}
+function drop(save: boolean) {
+  if (save && pendingPen.value && art.value === drag?.original)
+    commit(pendingPen.value)
+  pendingPen.value = undefined
+  drag = undefined
+}
+onUnmounted(() => drop(false))
 </script>
 <template>
   <div class="bench">
@@ -108,7 +170,22 @@ function seek(event: Event) {
           辅助线<i></i>
         </button>
       </div>
-      <div class="mechanism"><CanvasStage id="roller" /></div>
+      <div class="mechanism">
+        <CanvasStage id="roller" /><span
+          v-if="guide && !compare && art.k < 2"
+          class="pen-handle"
+          title="拖动笔尖调整偏距"
+          :style="{
+            left: `calc(50% + ${pen.x} * min(99cqw,99cqh))`,
+            top: `calc(50% + ${pen.y} * min(99cqw,99cqh))`,
+          }"
+          @pointerdown="grab"
+          @pointermove="move"
+          @pointerup="drop(true)"
+          @lostpointercapture="drop(false)"
+          @pointercancel="drop(false)"
+        ></span>
+      </div>
       <div class="transport">
         <button
           class="iconbtn"
@@ -143,7 +220,10 @@ function seek(event: Event) {
     </section>
     <aside class="settings">
       <div class="param-title">
-        <h1>绘图台</h1>
+        <div class="discover">
+          <button @click="modal = '参数对照'">参数对照</button
+          ><button @click="modal = '变奏矩阵'">变奏矩阵</button>
+        </div>
         <div class="history">
           <button
             aria-label="撤销"
@@ -192,14 +272,18 @@ function seek(event: Event) {
               :key="label"
               :label="label"
               :symbol="symbol"
-              :min="min"
-              :max="max"
+              :min="min / divisor(art, i)"
+              :max="max / divisor(art, i)"
+              :step="1 / divisor(art, i)"
               :unit="unit"
-              :value="art.p[i]"
-              @change="param(i, $event)"
+              :value="(pendingPen ?? art).p[i] / divisor(art, i)"
+              @change="param(i, $event * divisor(art, i))"
             />
           </div>
-          <p class="lab-note">{{ familyNotes[art.k] }}</p>
+          <p class="lab-note">
+            {{ familyNotes[art.k]
+            }}{{ art.k < 2 && guide ? '拖动橙色笔尖可调笔距。' : '' }}
+          </p>
         </template>
         <template v-else>
           <template v-if="tab === 1">

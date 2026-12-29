@@ -1,8 +1,9 @@
 {
   "name": "bloom",
-  "version": "1.0.0",
+  "version": "1.2.0",
   "description": "",
   "scripts": {
+    "test:browser": "node tests/browser.mjs",
     "test": "node --experimental-strip-types --test tests/*.test.mjs",
     "dev": "vite",
     "build": "vue-tsc --noEmit && vite build"
@@ -18,6 +19,7 @@
   "devDependencies": {
     "@types/node": "^24.19.5",
     "@vitejs/plugin-vue": "^6.1.2",
+    "playwright": "1.56.1",
     "prettier": "^3.10.3",
     "typescript": "^5.9.3",
     "vite": "^7.3.8",

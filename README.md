@@ -2,11 +2,21 @@
 
 [在线体验](https://weepwood.github.io/spirograph-studio/) · [部署记录](https://github.com/weepwood/spirograph-studio/actions/workflows/pages.yml)
 
-从 14 幅作品中挑一朵花，沿着笔尖看它成形，再用六种曲线、分层叠印和动态光影创作自己的作品。
+从 17 幅作品中挑一朵花，沿着笔尖看它成形，再用九种算法、分层叠印和动态光影创作自己的作品。
 
-[![万花尺花谱，绯羽与十四幅作品缩略图](docs/gallery.png)](https://weepwood.github.io/spirograph-studio/)
+[![万花尺花谱，绯羽与花谱缩略图](docs/gallery.png)](https://weepwood.github.io/spirograph-studio/)
 
 界面使用 Vue 3 和 TypeScript，Canvas 2D 负责绘图。按下方步骤完成构建后，双击 `dist/index.html` 即可离线打开。
+
+## 1.2 版 · 从一幅作品探索更多变化
+
+- **参数对照**　打开「绯羽」的参数对照。滚轮半径取 30、31、32 时，图案分别有 16、96、3 个重复单元。拖动单幅的滑块，或按「同步绘制」用相同进度观察三者。同步绘制按整体进度对齐，各图的轮心转速可能不同。
+- **变奏矩阵**　每组生成 9、16 或 25 个方案。可锁定配色、锁定曲线或调整疏密。内外旋轮线还可指定重复单元数，由程序反推一对半径。手机窄屏自动排成三列。选好后点「应用到绘图台」，一次撤销即可回到原作。
+- **直接拖动**　内外旋轮线打开辅助线后，可拖动橙色笔尖调整偏距。拖动会暂停播放。
+- **新增花谱**　「星轮」演示多级齿轮，「织月」用直弦围出曲线，「向阳」展示叶序螺旋。试把相邻夹角从 137.508° 改成 137°。
+- **保存与恢复**　分享链接默认临时预览，点「替换草稿」才保存。巡展不写入草稿或撤销历史，收藏支持多标签页合并更新和 JSON 备份导入。旧版 WH1 参数码继续可用。
+
+[![绯羽的三种滚轮半径对照](docs/compare.png)](https://weepwood.github.io/spirograph-studio/)
 
 ## 从一朵花开始
 
@@ -43,17 +53,22 @@ npm ci
 npm test
 npm run dev
 npm run build
+npx playwright install --only-shell chromium
+npm run test:browser
 ```
 
 构建命令先运行 vue-tsc 类型检查，再打包 `dist/index.html`。发布到静态托管服务时只需这个文件。默认配置不涉及用户数据上传或第三方分析。
 
 | 路径 | 作用 |
 | --- | --- |
-| `src/catalog.ts`、`src/engine.ts` | 六类曲线、十四组预设、取点、闭合周期、叠印 |
+| `src/catalog.ts`、`src/engine.ts` | 九类曲线、十七组预设、取点、闭合周期、叠印 |
 | `src/studio.ts`、`src/recipe.ts` | 跨视图状态、历史、收藏、分享和参数校验 |
 | `src/CanvasStage.vue`、`src/paint.ts`、`src/light.ts` | 渲染调度、辅助结构、光效与粒子 |
 | `src/Gallery.vue`、`src/Studio.vue`、`src/Theatre.vue` | 三种交互视图 |
+| `src/Explore.vue`、`src/variants.ts` | 参数对照、变奏矩阵和半径反推 |
 | `src/Tools.vue`、`src/export.ts`、`src/svg.ts` | 原理、收藏、图像与动画导出 |
-| `tests/curves.test.mjs` | 数值闭合、参数往返、SVG 与异常输入检查 |
+| `tests/*.test.mjs` | 数值闭合、参数往返、SVG 与异常输入检查 |
+
+Pages 部署前，Playwright 在隔离浏览器中载入本次构建，检查分享预览、跨标签页收藏、巡展恢复与参数对照。测试不访问个人收藏或线上站点。
 
 第三方运行时依赖的许可随 `THIRD_PARTY_NOTICES.txt` 附上，构建时也会内嵌到 HTML。

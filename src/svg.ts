@@ -1,21 +1,17 @@
-import {
-  geometry,
-  rad,
-  strands,
-} from './engine.ts'
+import { geometry, rad, strands } from './engine.ts'
 import { type Art } from './catalog.ts'
 import { catalog } from './catalog.ts'
 export function vector(s: Art) {
   const g = geometry(s)
   let d = ''
 
-  for (let i = 0; i <= g.count; i++)
+  for (let i = 0; i < g.count + (g.stride ? 0 : 1); i++)
     d +=
-      (i ? 'L' : 'M') +
+      (i && (!g.stride || i % g.stride) ? 'L' : 'M') +
       (g.pts[2 * i] * 1050).toFixed(3) +
       ' ' +
       (g.pts[2 * i + 1] * 1050).toFixed(3)
-  d += 'Z'
+  if (!g.stride) d += 'Z'
   const stops = s.colors
     .map(
       (col, i) =>

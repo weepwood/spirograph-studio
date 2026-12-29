@@ -64,7 +64,7 @@ button:disabled {
   right: 0;
   color: var(--muted);
 }
-.tile img {
+.tile canvas {
   width: clamp(49px, 4.85vw, 86px);
 }
 #stage .tile {
@@ -257,7 +257,7 @@ button:disabled {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.saved img {
+.saved canvas {
   width: 55px;
   height: 55px;
   background: #faf8f2;
@@ -463,7 +463,7 @@ button:disabled {
   gap: clamp(10px, 3vw, 58px);
 }
 @media (min-width: 1000px) {
-  .tile img {
+  .tile canvas {
     width: clamp(43px, 4.3vw, 80px);
   }
   #stage .tile {
@@ -513,4 +513,187 @@ button:disabled {
   #stage .lab .tuning:has(.picklayer) .lab-note {
     display: none;
   }
+}
+.share-preview {
+  position: fixed;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #212b43;
+  color: white;
+  border-radius: 12px;
+  box-shadow: 0 5px 22px #12234835;
+  padding: 8px 12px;
+  z-index: 20;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  white-space: nowrap;
+}
+#stage .share-preview button {
+  color: white;
+  text-decoration: underline;
+  padding: 5px 0;
+}
+.discover {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.discover:before {
+  content: '';
+  width: 1px;
+  height: 13px;
+  background: var(--stroke);
+  order: 1;
+}
+.discover button:last-child {
+  order: 2;
+}
+#stage .discover button {
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 500;
+  min-height: 32px;
+}
+#stage .discover button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.story .discover {
+  margin-top: 12px;
+}
+#stage .settings .discover button {
+  font-size: 13px;
+}
+#stage .settings .discover {
+  gap: 8px;
+}
+#stage .knob input[type='number'] {
+  width: 74px;
+}
+@media (max-height: 850px) and (min-width: 881px) {
+  #stage .families button {
+    height: 31px;
+  }
+  #stage .settings .param-title,
+  #stage .tabs {
+    margin-bottom: 10px;
+  }
+  #stage .lab .settings {
+    padding: 14px 20px;
+  }
+  #stage .bench {
+    padding: 14px 0;
+  }
+}
+@media (max-width: 660px) {
+  #stage .lab .plot {
+    height: 35svh;
+    min-height: 254px;
+    grid-template-rows: 1fr 51px;
+  }
+  #stage .lab .plot-title {
+    top: 9px;
+  }
+  #stage .lab .mechanism {
+    margin-top: 33px;
+  }
+  #stage .lab .settings {
+    padding: 11px 14px;
+  }
+  #stage .lab .bench {
+    gap: 10px;
+  }
+  #stage .lab .param-title,
+  #stage .lab .tabs {
+    margin-bottom: 9px;
+  }
+  #stage .lab .families {
+    gap: 4px;
+  }
+  #stage .lab .families button {
+    height: 32px;
+  }
+  #stage .lab #knobs {
+    margin: 10px 0;
+    gap: 6px;
+  }
+  #stage .lab .knob > div {
+    margin-bottom: 1px;
+  }
+  #stage .lab .history {
+    gap: 4px;
+  }
+  #stage .lab .settings .lab-note {
+    margin: 9px 0;
+    font-size: 12px;
+  }
+  .story .discover {
+    justify-content: center;
+    margin-top: 6px;
+  }
+}
+@media (max-width: 370px) {
+  #stage .lab .history button:last-child svg {
+    display: none;
+  }
+  #stage .settings .discover button {
+    font-size: 12px;
+  }
+  #stage .lab .settings {
+    padding-inline: 10px;
+  }
+  #stage .settings .discover {
+    gap: 5px;
+  }
+  #stage .share-preview {
+    font-size: 11px;
+    gap: 5px;
+  }
+  #stage .share-preview button {
+    font-size: 12px;
+  }
+}
+.mechanism {
+  position: relative;
+}
+.pen-handle {
+  position: absolute;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  touch-action: none;
+  cursor: grab;
+}
+.pen-handle:hover,
+.pen-handle:active {
+  border: 1px dashed #e9622c;
+  background: #f9833a14;
+}
+.pen-handle:active {
+  cursor: grabbing;
+}
+#stage .knob input[type='number'][step='0.001'] {
+  width: 96px;
+}
+.story dd.decimal {
+  font-size: clamp(18px, 5.5vw, 25px);
+}
+@media (max-width: 360px) {
+  .story dd.decimal {
+    font-size: 16px;
+  }
+}
+#stage .backup button {
+  font-size: 13px;
+  color: var(--accent);
+  margin: 0 18px 8px 0;
+  height: 30px;
+}
+.tile canvas,
+.entry canvas {
+  aspect-ratio: 1;
 }

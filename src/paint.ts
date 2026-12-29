@@ -26,9 +26,11 @@ export function labPainter(
       [a, b] = design.p
     ratio = size / cv.clientWidth
     const room =
-      showGuide && g.k < 2
-        ? Math.max(1, (g.k === 0 ? a : a + 2 * b) / g.span)
-        : 1
+      showGuide && g.k === 6
+        ? Math.max(1, 1 / g.span)
+        : showGuide && g.k < 2
+          ? Math.max(1, (g.k === 0 ? a : a + 2 * b) / g.span)
+          : 1
     r = (0.457 * size) / room
     underlay = document.createElement('canvas')
     underlay.width = underlay.height = size
@@ -46,6 +48,8 @@ export function labPainter(
     c.stroke(g.path)
     if (!showGuide) return
     c.scale(1 / r, 1 / r)
+    if (g.k >= 6)
+      dot(c, 0, 0, g.k === 6 ? r / g.span : r, null, '#52668b90', ratio)
     if (g.k < 3) {
       const R = g.k === 2 ? r : (r * a) / g.span
       dot(c, 0, 0, R, null, '#52668b9e', ratio * 1.15)
@@ -187,6 +191,21 @@ export function labPainter(
           yy = ny
           w *= d / 100
         }
+      } else if (k === 6) {
+        const size = r / g.span,
+          ax = size * (1 - 1 / a) * Math.cos(t),
+          ay = size * (1 - 1 / a) * Math.sin(t)
+        dot(ctx, ax, ay, size / a, '#547bf317', '#1e3c78c9', ratio)
+        dot(ctx, mx, my, size / (a * b), '#547bf32a', '#1e3c78', ratio)
+        line(0, 0, ax, ay, '#42517699', 1, true)
+        line(ax, ay, mx, my, '#285bbc', 1.4)
+        line(mx, my, x, y, '#de6028', 1.85)
+        pivot(ax, ay)
+        pivot(mx, my)
+      } else if (k >= 7) {
+        if (k === 8) line(0, 0, mx, my, '#42517699', 1, true)
+        line(mx, my, x, y, '#de6028', 1.65)
+        pivot(mx, my)
       } else {
         line(x, 0, x, y, '#de6028', 1.5, true)
         line(0, y, x, y, '#de6028', 1.5, true)
@@ -255,9 +274,12 @@ export function printPainter(cv: HTMLCanvasElement, a: Art) {
       ctx.strokeStyle = z.color || ink(ctx, s.colors, 1 / z.size, z.style)
       ctx.globalAlpha = z.alpha
       ctx.lineWidth = (z.width + (1 - t) * 2) / (500 * z.size)
-      ctx.beginPath()
-      trace(ctx, g, 0, t)
-      ctx.stroke()
+      if (t === 1) ctx.stroke(g.path)
+      else {
+        ctx.beginPath()
+        trace(ctx, g, 0, t)
+        ctx.stroke()
+      }
       if (z.f === 0 && t < 1) {
         const [x, y] = g.point(t)
         dot(ctx, x, y, 0.015, '#d63d27', '#fff', 0.005)

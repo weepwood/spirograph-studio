@@ -19,8 +19,8 @@ function number(e: Event) {
         Math.round(input.valueAsNumber / (props.step || 1)) * (props.step || 1),
       ),
     )
-    emit('change', +v.toFixed(2))
-    input.value = String(+v.toFixed(2))
+    emit('change', +v.toFixed(3))
+    input.value = String(+v.toFixed(3))
   } else input.value = String(props.value)
 }
 </script>

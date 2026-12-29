@@ -5,8 +5,9 @@ import {
   modal,
   code,
   view,
-  art,
+  active as art,
   library,
+  type Saved,
   ready,
   restore,
   saveLibrary,
@@ -21,13 +22,14 @@ import {
   kinds,
   formulas,
   parameters,
+  divisor,
   familyNotes,
   fact,
 } from './catalog'
 import { geometry } from './engine'
 import { decode } from './recipe'
-import { output, type Format, mime, videoExt } from './export'
-import { thumb } from './thumb'
+import { output, saveFile, type Format, mime, videoExt } from './export'
+import { vThumb } from './thumb'
 const dialog = ref<HTMLDialogElement>(),
   name = ref(title.value),
   input = ref(''),
@@ -41,9 +43,13 @@ const share = local
 const intro = computed(() => fact(geometry(art.value)))
 const items = computed(() =>
   modal.value === '收藏'
-    ? library.value.map((x) => {
-        const s = decode(x.code).artwork
-        return { ...x, url: thumb(s), kind: kinds[s.k] }
+    ? library.value.flatMap((x) => {
+        try {
+          const s = decode(x.code).artwork
+          return { ...x, design: s, kind: kinds[s.k] }
+        } catch {
+          return []
+        }
       })
     : [],
 )
@@ -59,15 +65,59 @@ onUnmounted(() => {
 function close() {
   modal.value = ''
 }
+const file = ref<HTMLInputElement>()
+const newId = () => crypto.randomUUID?.() || Date.now() + '-' + Math.random()
+function backup() {
+  const rows = library.value.map(({ name, code }) => ({ name, code }))
+  saveFile(
+    new Blob([JSON.stringify({ format: 'WH1.library', rows })], {
+      type: 'application/json',
+    }),
+    '万花尺-收藏.json',
+  )
+}
+async function merge() {
+  const input = file.value!
+  const source = input.files?.[0]
+  input.value = ''
+  if (!source) return
+  try {
+    const data = JSON.parse(await source.text())
+    if (data?.format !== 'WH1.library' || !Array.isArray(data.rows))
+      throw Error()
+    const incoming: Saved[] = data.rows.map(
+      ({ name, code }: { name: string; code: string }) => {
+        if (typeof name !== 'string' || !name.trim() || name.length > 32)
+          throw Error()
+        decode(code)
+        return { id: newId(), name, code }
+      },
+    )
+    let added = 0
+    const saved = await saveLibrary((list) => {
+      const key = (s: Saved) => JSON.stringify([s.name, s.code])
+      const seen = new Set(list.map(key))
+      const entries = incoming.filter((x) => {
+        if (seen.has(key(x))) return false
+        seen.add(key(x))
+        return true
+      })
+      added = entries.length
+      return [...entries, ...list]
+    })
+    if (saved)
+      tell(added ? '已导入 ' + added + ' 幅作品' : '收藏中已有这些作品')
+  } catch {
+    tell('备份文件无效，未更改收藏')
+  }
+}
 async function save() {
   if (!name.value.trim()) {
     tell('请填写作品名称')
     return
   }
-  const saved = await saveLibrary([
-    { id: Date.now().toString(), name: name.value.trim(), code: code.value },
-    ...library.value,
-  ])
+  const item = { id: newId(), name: name.value.trim(), code: code.value }
+  const saved = await saveLibrary((list) => [item, ...list])
   if (saved) tell('已加入本地收藏')
 }
 async function copy() {
@@ -132,7 +182,12 @@ async function run(f: Format) {
             parameters(art)
               .map(
                 ([label, x, , , unit], i) =>
-                  label + ' ' + x + ' = ' + art.p[i] + (unit || ''),
+                  label +
+                  ' ' +
+                  x +
+                  ' = ' +
+                  art.p[i] / divisor(art, i) +
+                  (unit || ''),
               )
               .join('，')
           }}。{{ intro }}。
@@ -149,6 +204,9 @@ async function run(f: Format) {
       </template>
       <template v-else-if="modal === '收藏'">
         <h2>我的收藏</h2>
+        <p v-if="compare" class="notes">
+          正在对照原图，收藏会使用编辑后的参数。
+        </p>
         <form class="field" @submit.prevent="save">
           <input
             aria-label="作品名称"
@@ -160,17 +218,35 @@ async function run(f: Format) {
           </button>
         </form>
         <p class="notes">
-          收藏保存在当前浏览器。换设备前可在导出面板复制参数码。
+          收藏保存在当前浏览器。导入备份会合并作品，跳过名称和参数都相同的条目。
         </p>
+        <div class="backup">
+          <button :disabled="!ready || !library.length" @click="backup">
+            备份收藏</button
+          ><button :disabled="!ready" @click="file?.click()">导入备份</button
+          ><input
+            ref="file"
+            hidden
+            type="file"
+            accept=".json,application/json"
+            @change="merge"
+          />
+        </div>
         <div class="saved" v-for="item in items" :key="item.id">
           <button class="entry" @click="restore(item.code)">
-            <img :src="item.url" alt="" /><span
+            <canvas
+              v-thumb="item.design"
+              width="196"
+              height="196"
+              aria-hidden="true"
+            ></canvas
+            ><span
               >{{ item.name }}<small>{{ item.kind }}</small></span
             >
           </button>
           <button
             v-if="confirmId === item.id"
-            @click="saveLibrary(library.filter((x) => x.id !== item.id))"
+            @click="saveLibrary((list) => list.filter((x) => x.id !== item.id))"
           >
             确认删除
           </button>
